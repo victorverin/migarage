@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MiGarage</title>
+<meta name="theme-color" content="#00463c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MiGarage">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1715);--ink:light-dark(#10201d,#e8f0ee);--mut:light-dark(#5b6b68,#9db0ab);--line:light-dark(#dfe6e4,#25332f);--card:light-dark(#ffffff,#13211e);--soft:light-dark(#f3f7f6,#182724);--g:#00463c;--lime:#e6f5c8;--bad:#ff6f59;--warn:#e9a400;--ok:#2f9e6a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;line-height:1.1;margin:0}
+pre,.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+button.lime{background:var(--lime);color:var(--g);border-color:var(--lime)}
+button.ghost{background:transparent;border-color:transparent;color:inherit}
+button.danger{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mut);font-weight:500}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{background:var(--g);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 28px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bar h1{font-size:clamp(32px,5vw,48px);color:#fff}
+.bar h1 a{color:inherit;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{color:var(--lime);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.tabs a.on{background:var(--lime);color:var(--g)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin-top:22px;border-top:1px solid #ffffff33}
+.figs[hidden]{display:none}.figs div{padding:14px 0 0}
+.figs b{display:block;font:700 clamp(28px,4vw,40px)/1 system-ui,sans-serif;color:var(--lime)}
+.figs span{font-size:14px;color:#cfe3dd}
+.alerts{margin-top:22px;display:grid;gap:8px}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#ffffff12;border-radius:12px;padding:10px 14px;color:#fff;text-decoration:none}
+.alert .dot{width:12px;height:12px;border-radius:50%}
+.alert small{display:block;color:#cfe3dd;font-size:13px}
+.alert .when{font-weight:700;text-align:end;font-size:15px}
+.alert.bad .dot{background:var(--bad)}.alert.bad .when{color:#ffb3a7}
+.alert.warn .dot{background:var(--warn)}.alert.warn .when{color:#ffd978}
+.alert.ok .dot{background:#8fd6b0}
+main{padding:28px 0 60px}
+.sec{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec h2{font-size:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.car{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:12px;cursor:pointer;text-align:start;font-weight:400;min-height:0}
+.car:hover{border-color:var(--g)}
+.car h3{font-size:22px}
+.plate{display:inline-block;font-weight:700;letter-spacing:.04em;border:2px solid var(--ink);border-radius:6px;padding:0 8px;font-size:14px}
+.mut{color:var(--mut);font-size:14px}
+.rows{display:grid;gap:6px}
+.st{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-top:1px solid var(--line);padding-top:6px}
+.chip{font-weight:600;white-space:nowrap}
+.chip.bad{color:var(--bad)}.chip.warn{color:var(--warn)}.chip.ok{color:var(--ok)}.chip.none{color:var(--mut)}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
+@media(max-width:860px){.detail{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+.panel h3{font-size:20px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:end;overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+td.n,th.n{text-align:end;white-space:nowrap}
+.svc{border-top:1px solid var(--line);padding:14px 0}
+.svc:first-child{border-top:0}
+.svc-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.svc-h b{font-size:17px}
+.parts{margin:8px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:2px}
+.parts li{display:flex;justify-content:space-between;gap:8px;background:var(--soft);padding:4px 8px;border-radius:6px}
+.costbars{display:grid;gap:8px}
+.cb{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.cb i{display:block;height:14px;background:var(--g);border-radius:4px}
+:root[data-theme=dark] .cb i{background:#5fbf9f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cb i{background:#5fbf9f}}
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;gap:14px}
+dialog h2{font-size:24px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.items{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 4.5em 6em 44px;gap:6px;align-items:end}
+@media(max-width:600px){.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--soft);padding:8px;border-radius:8px}.item .x{grid-column:span 2}}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+.note{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.search{max-width:320px}
+.nfc code{display:block;background:var(--soft);padding:8px 10px;border-radius:8px;font-size:14px;margin:6px 0 10px}
+.nfc ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.sec .btns{width:100%}.sec .btns button{flex:1 1 40%}.sec h2{font-size:26px}header.top{padding:14px 0 18px}.figs{margin-top:14px}.figs b{font-size:26px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="bar">
+   <h1><a href="#garaje">MiGarage</a></h1>
+   <nav class="tabs"><a href="#garaje" id="t-garaje">Garaje</a><a href="#historial" id="t-historial">Historial</a><a href="#consumibles" id="t-consumibles">Consumibles</a><a href="#copia" id="t-copia">Copia</a></nav>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="alerts" id="alerts"><p style="color:#cfe3dd">Cargando tus coches…</p></div>
+ </div>
+</header>
+<main class="wrap" id="main"></main>
+
+<dialog id="dCar"><form id="fCar" method="dialog">
+ <h2 id="dCarT">Coche</h2>
+ <div class="f2">
+  <label>Nombre o apodo<input id="c_nombre" required placeholder="El Golf de casa"></label>
+  <label>Matrícula<input id="c_matricula" placeholder="1234 ABC"></label>
+  <label>Marca<input id="c_marca"></label>
+  <label>Modelo<input id="c_modelo"></label>
+  <label>Año<input id="c_anio" type="number" inputmode="numeric" min="1950" max="2100"></label>
+  <label>Combustible<select id="c_combustible"><option>Gasolina</option><option>Diésel</option><option>Híbrido</option><option>Eléctrico</option><option>GLP</option><option>Otro</option></select></label>
+  <label>Kilómetros actuales<input id="c_km" type="number" inputmode="numeric" min="0"></label>
+ </div>
+ <h3>ITV</h3>
+ <div class="f2">
+  <label>Caduca el<input id="c_itv" type="date"></label>
+  <label>Estación ITV habitual<input id="c_itvEst"></label>
+ </div>
+ <h3>Seguro</h3>
+ <div class="f2">
+  <label>Compañía<input id="c_segCia"></label>
+  <label>Nº de póliza<input id="c_segPoliza"></label>
+  <label>Vence el<input id="c_segVence" type="date"></label>
+  <label>Importe anual (€)<input id="c_segImporte" type="number" step="0.01" min="0" inputmode="decimal"></label>
+  <label>Cobertura<select id="c_segTipo"><option value="">—</option><option>Terceros</option><option>Terceros ampliado</option><option>Todo riesgo</option><option>Todo riesgo con franquicia</option></select></label>
+  <label>Teléfono asistencia<input id="c_segTel" type="tel"></label>
+ </div>
+ <label>Notas<textarea id="c_notas" rows="2" placeholder="Tipo de aceite, medida de neumáticos, VIN…"></textarea></label>
+ <div class="foot"><button type="button" class="danger ghost" id="carDel">Eliminar coche</button><button type="button" id="carCancel">Cancelar</button><button class="pri" id="carSave">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dSvc"><form id="fSvc" method="dialog">
+ <h2 id="dSvcT">Mantenimiento</h2>
+ <div class="f2">
+  <label>Coche<select id="s_car"></select></label>
+  <label>Tipo<select id="s_tipo"></select></label>
+  <label>Fecha<input id="s_fecha" type="date" required></label>
+  <label>Kilómetros<input id="s_km" type="number" inputmode="numeric" min="0"></label>
+  <label>Taller<input id="s_taller" placeholder="Taller o «Yo mismo»"></label>
+  <label>Mano de obra (€)<input id="s_mo" type="number" step="0.01" min="0" inputmode="decimal"></label>
+ </div>
+ <label>Descripción<textarea id="s_desc" rows="2"></textarea></label>
+ <div>
+  <div class="sec" style="margin:0 0 8px"><h3>Consumibles y recambios</h3><button type="button" id="addItem">Añadir línea</button></div>
+  <div class="items" id="items"></div>
+ </div>
+ <h3>Próximo aviso</h3>
+ <div class="f2">
+  <label>Repetir en (km)<input id="s_cadaKm" type="number" inputmode="numeric" min="0" placeholder="15000"></label>
+  <label>Repetir en (meses)<input id="s_cadaMeses" type="number" inputmode="numeric" min="0" placeholder="12"></label>
+ </div>
+ <p class="note" id="s_total">Total: 0,00 €</p>
+ <div class="foot"><button type="button" class="danger ghost" id="svcDel">Eliminar</button><button type="button" id="svcCancel">Cancelar</button><button class="pri" id="svcSave">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dKm"><form id="fKm" method="dialog">
+ <h2>Actualizar kilómetros</h2>
+ <label>Kilómetros actuales<input id="k_km" type="number" inputmode="numeric" min="0" required></label>
+ <div class="foot"><button type="button" id="kmCancel">Cancelar</button><button class="pri">Guardar</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const BASE=location.origin+location.pathname;
+const nfcUrl=c=>BASE+'#coche-'+c.id;
+const TIPOS=['Aceite y filtros','Revisión general','Neumáticos','Frenos','Distribución','Batería','Líquidos','Embrague','Amortiguadores','Aire acondicionado','Avería / reparación','Chapa y pintura','Otro'];
+const S={cars:[],svcs:[],ready:false,src:'local'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,16):Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}):'—'};
+const days=s=>{const d=pd(s);if(!d)return null;return Math.round((d-pd(todayStr()))/864e5)};
+const eur=n=>(Number(n)||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const km=n=>(n||n===0)&&n!==''?Number(n).toLocaleString('es-ES')+' km':'—';
+const num=v=>v===''||v==null?null:Number(v);
+const total=s=>(s.items||[]).reduce((a,i)=>a+(Number(i.q)||0)*(Number(i.p)||0),0)+(Number(s.mo)||0);
+const addMonths=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+Number(m));return ds(d)};
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+// ---------- storage: en este dispositivo (localStorage) ----------
+const LK='migarage-v1',LB='migarage-lastbackup',LC='migarage-lastchange';
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');S.cars=o.cars||[];S.svcs=o.svcs||[]}catch(e){}}
+function lsSave(){try{localStorage.setItem(LK,JSON.stringify({cars:S.cars,svcs:S.svcs}));localStorage.setItem(LC,todayStr())}catch(e){toast('No se pudo guardar en el dispositivo')}}
+function put(col,obj){
+ const arr=col==='cars'?S.cars:S.svcs;const i=arr.findIndex(x=>x.id===obj.id);
+ if(i>=0)arr[i]=obj;else arr.push(obj);
+ lsSave();render();
+}
+function del(col,id){
+ if(col==='cars')S.cars=S.cars.filter(x=>x.id!==id);else S.svcs=S.svcs.filter(x=>x.id!==id);
+ lsSave();render();
+}
+lsLoad();S.ready=true;
+try{navigator.storage?.persist?.()}catch(e){}
+addEventListener('storage',e=>{if(e.key===LK){lsLoad();render()}});
+const lastBackup=()=>{try{return localStorage.getItem(LB)||''}catch(e){return''}};
+const lastChange=()=>{try{return localStorage.getItem(LC)||''}catch(e){return''}};
+
+// ---------- derived ----------
+function car(id){return S.cars.find(c=>c.id===id)}
+function status(d,kmLeft){
+ if(d==null&&kmLeft==null)return'none';
+ if((d!=null&&d<0)||(kmLeft!=null&&kmLeft<0))return'bad';
+ if((d!=null&&d<=30)||(kmLeft!=null&&kmLeft<=1000))return'warn';
+ return'ok';
+}
+function dueTxt(d){if(d==null)return'Sin fecha';if(d<0)return'Caducó hace '+(-d)+(d===-1?' día':' días');if(d===0)return'Vence hoy';return'Faltan '+d+(d===1?' día':' días')}
+function pending(c){
+ // last service of each type with a next-due
+ const by={};
+ S.svcs.filter(s=>s.carId===c.id).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(s=>{by[s.tipo]=s});
+ return Object.values(by).filter(s=>s.proxFecha||s.proxKm).map(s=>{
+  const d=s.proxFecha?days(s.proxFecha):null;
+  const kl=s.proxKm!=null&&c.km!=null&&c.km!==''?s.proxKm-Number(c.km):null;
+  return{s,d,kl,st:status(d,kl)};
+ });
+}
+function alerts(){
+ const out=[];
+ S.cars.forEach(c=>{
+  const di=days(c.itv),dsg=days(c.segVence);
+  out.push({c,what:'ITV',sub:c.itv?'Caduca el '+fd(c.itv):'Sin fecha de ITV',d:di,st:c.itv?status(di,null):'warn',when:c.itv?dueTxt(di):'Añádela'});
+  out.push({c,what:'Seguro',sub:c.segVence?(c.segCia?c.segCia+' · ':'')+'vence el '+fd(c.segVence):'Sin fecha de seguro',d:dsg,st:c.segVence?status(dsg,null):'warn',when:c.segVence?dueTxt(dsg):'Añádela'});
+  pending(c).forEach(p=>{
+   const parts=[];if(p.s.proxFecha)parts.push(fd(p.s.proxFecha));if(p.s.proxKm!=null)parts.push(km(p.s.proxKm));
+   let when=p.d!=null?dueTxt(p.d):'';
+   if(p.kl!=null)when=(when?when+' · ':'')+(p.kl<0?'Pasado '+km(-p.kl):'Quedan '+km(p.kl));
+   out.push({c,what:p.s.tipo,sub:'Próximo: '+parts.join(' o '),d:p.d!=null?p.d:(p.kl!=null?p.kl/50:9999),st:p.st,when});
+  });
+ });
+ if(S.cars.length){const lb=lastBackup(),dd=lb?-days(lb):null;if(lastChange()>lb&&(dd==null||dd>=7))out.push({c:{nombre:'MiGarage',id:''},href:'#copia',what:'Copia de seguridad',sub:(lb?'Última: '+fd(lb):'Aún no has hecho ninguna')+' · tienes cambios sin guardar en iCloud',d:-1,st:'warn',when:'Guardar copia'})}
+ const rank={bad:0,warn:1,ok:2,none:3};
+ return out.sort((a,b)=>rank[a.st]-rank[b.st]||(a.d??9999)-(b.d??9999));
+}
+
+// ---------- render ----------
+function view(){const h=location.hash.slice(1);if(h.startsWith('coche-'))return{v:'car',id:h.slice(6)};if(h==='historial'||h==='consumibles'||h==='copia')return{v:h};return{v:'garaje'}}
+function render(){
+ const V=view();
+ ['garaje','historial','consumibles','copia'].forEach(t=>$('t-'+t).classList.toggle('on',V.v===t||(t==='garaje'&&V.v==='car')));
+ const y=String(new Date().getFullYear());
+ const gasto=S.svcs.filter(s=>(s.fecha||'').startsWith(y)).reduce((a,s)=>a+total(s),0);
+ const seg=S.cars.reduce((a,c)=>a+(Number(c.segImporte)||0),0);
+ const A=alerts();const nb=A.filter(a=>a.st==='bad').length,nw=A.filter(a=>a.st==='warn').length;
+ $('figs').hidden=V.v==='car';
+ $('figs').innerHTML=[[S.cars.length,'coches'],[nb,'caducados o pasados'],[nw,'vencen en 30 días'],[eur(gasto),'en talleres en '+y],[eur(seg),'en seguros al año']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ if(!S.ready){$('main').innerHTML='';return}
+ const shown=A.filter(a=>V.v!=='car'||a.c.id===V.id).filter(a=>a.st!=='ok'||V.v==='car').slice(0,V.v==='car'?20:8);
+ $('alerts').innerHTML=S.cars.length?(shown.length?shown.map(a=>`<a class="alert ${a.st}" href="${a.href||'#coche-'+esc(a.c.id)}"><span class="dot"></span><span><b>${esc(a.what)} · ${esc(a.c.nombre)}</b><small>${esc(a.sub)}</small></span><span class="when">${esc(a.when)}</span></a>`).join(''):`<div class="alert ok"><span class="dot"></span><span><b>Todo al día</b><small>Nada caduca en los próximos 30 días.</small></span><span></span></div>`):'';
+ if(V.v==='car'){const c=car(V.id);if(c)return renderCar(c);location.hash='garaje';return}
+ if(V.v==='historial')return renderHist();
+ if(V.v==='consumibles')return renderCons();
+ if(V.v==='copia')return renderCopia();
+ renderGarage();
+}
+function chip(st,t){return`<span class="chip ${st}">${esc(t)}</span>`}
+function renderGarage(){
+ const m=$('main');
+ if(!S.cars.length){m.innerHTML=`<div class="empty"><h2>Tu garaje está vacío</h2><p class="mut">Empieza añadiendo tus coches con su matrícula, kilómetros, fecha de ITV y del seguro.</p><div class="btns" style="justify-content:center"><button class="pri" data-act="newCar">Añadir el primer coche</button><a href="#copia"><button>Recuperar una copia</button></a></div></div>`;return}
+ m.innerHTML=`<div class="sec"><h2>Mis coches</h2><div class="btns"><button data-act="newSvc">Registrar mantenimiento</button><button class="pri" data-act="newCar">Añadir coche</button></div></div><div class="grid">${S.cars.slice().sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')).map(c=>{
+  const di=days(c.itv),dsg=days(c.segVence),P=pending(c);
+  const last=S.svcs.filter(s=>s.carId===c.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''))[0];
+  const worst=P.sort((a,b)=>({bad:0,warn:1,ok:2}[a.st]-{bad:0,warn:1,ok:2}[b.st]))[0];
+  return`<button class="car" data-car="${esc(c.id)}"><div><h3>${esc(c.nombre)}</h3><div class="mut">${esc([c.marca,c.modelo,c.anio].filter(Boolean).join(' '))}</div></div>
+  <div>${c.matricula?`<span class="plate">${esc(c.matricula)}</span> `:''}<span class="mut">${esc(km(c.km))}</span></div>
+  <div class="rows">
+   <div class="st"><span>ITV</span>${chip(c.itv?status(di,null):'none',c.itv?dueTxt(di):'Sin fecha')}</div>
+   <div class="st"><span>Seguro</span>${chip(c.segVence?status(dsg,null):'none',c.segVence?dueTxt(dsg):'Sin fecha')}</div>
+   <div class="st"><span>Mantenimiento</span>${worst?chip(worst.st,worst.s.tipo+(worst.st==='ok'?' al día':worst.st==='bad'?' pasado':' pronto')):chip('none','Sin avisos')}</div>
+   <div class="st"><span>Último taller</span><span class="mut">${last?esc(fd(last.fecha)):'—'}</span></div>
+  </div></button>`}).join('')}</div>`;
+}
+function svcHTML(s,showCar){
+ const c=car(s.carId);
+ return`<div class="svc"><div class="svc-h"><b>${esc(s.tipo)}${showCar&&c?' · '+esc(c.nombre):''}</b><span><b>${esc(eur(total(s)))}</b> <button class="ghost" data-svc="${esc(s.id)}" aria-label="Editar">Editar</button></span></div>
+ <div class="mut">${esc(fd(s.fecha))} · ${esc(km(s.km))}${s.taller?' · '+esc(s.taller):''}${s.proxFecha||s.proxKm?' · próximo: '+esc([s.proxFecha&&fd(s.proxFecha),s.proxKm!=null&&km(s.proxKm)].filter(Boolean).join(' o ')):''}</div>
+ ${s.desc?`<div>${esc(s.desc)}</div>`:''}
+ ${(s.items||[]).length?`<ul class="parts">${s.items.map(i=>`<li><span>${esc(i.q)} × ${esc(i.n)}${i.ref?' <span class="mut">('+esc(i.ref)+')</span>':''}</span><span>${esc(eur((Number(i.q)||0)*(Number(i.p)||0)))}</span></li>`).join('')}${Number(s.mo)?`<li><span>Mano de obra</span><span>${esc(eur(s.mo))}</span></li>`:''}</ul>`:''}</div>`;
+}
+function renderCar(c){
+ const L=S.svcs.filter(s=>s.carId===c.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+ const byY={};L.forEach(s=>{const y=(s.fecha||'').slice(0,4)||'—';byY[y]=(byY[y]||0)+total(s)});
+ const ys=Object.keys(byY).sort().reverse().slice(0,6);const mx=Math.max(1,...ys.map(y=>byY[y]));
+ $('main').innerHTML=`<div class="sec"><div><a href="#garaje" class="mut">← Garaje</a><h2>${esc(c.nombre)}</h2><div class="mut">${esc([c.marca,c.modelo,c.anio,c.combustible].filter(Boolean).join(' · '))}</div></div>
+ <div class="btns"><button data-act="km">Actualizar km</button><button data-act="editCar">Editar ficha</button><button class="pri" data-act="newSvc">Nuevo mantenimiento</button></div></div>
+ <div class="detail"><div style="display:grid;gap:16px;align-content:start">
+  <div class="panel"><h3>Ficha</h3><dl class="kv">
+   <dt>Matrícula</dt><dd>${esc(c.matricula||'—')}</dd><dt>Kilómetros</dt><dd>${esc(km(c.km))}</dd>
+   <dt>ITV caduca</dt><dd>${esc(fd(c.itv))}</dd>${c.itvEst?`<dt>Estación</dt><dd>${esc(c.itvEst)}</dd>`:''}
+   <dt>Seguro</dt><dd>${esc(c.segCia||'—')}</dd><dt>Póliza</dt><dd>${esc(c.segPoliza||'—')}</dd><dt>Cobertura</dt><dd>${esc(c.segTipo||'—')}</dd>
+   <dt>Vence</dt><dd>${esc(fd(c.segVence))}</dd><dt>Importe</dt><dd>${c.segImporte?esc(eur(c.segImporte)):'—'}</dd>${c.segTel?`<dt>Asistencia</dt><dd>${esc(c.segTel)}</dd>`:''}
+  </dl>${c.notas?`<p class="note" style="white-space:pre-wrap">${esc(c.notas)}</p>`:''}</div>
+  <div class="panel nfc"><h3>Pegatina NFC</h3><p class="mut" style="margin:0">Graba este enlace en la pegatina de este coche. Al acercar el móvil se abrirá directamente su ficha.</p><code>${esc(nfcUrl(c))}</code><button class="lime" data-act="nfc">Copiar enlace NFC</button>
+   <ol><li>Instala <b>NFC Tools</b> en el móvil (gratis, Android e iPhone).</li><li>Escribir → Añadir un registro → URL / URI → pega el enlace.</li><li>Pulsa Escribir y acerca la pegatina.</li></ol></div>
+  <div class="panel"><h3>Gasto por año</h3>${ys.length?`<div class="costbars">${ys.map(y=>`<div class="cb"><span>${esc(y)}</span><i style="width:${byY[y]/mx*100}%"></i><b>${esc(eur(byY[y]))}</b></div>`).join('')}</div>`:'<p class="mut">Aún sin gastos.</p>'}</div>
+ </div>
+ <div class="panel"><h3>Historial de mantenimiento</h3>${L.length?L.map(s=>svcHTML(s,false)).join(''):'<p class="mut">Registra el primer mantenimiento o reparación con sus consumibles.</p>'}</div></div>`;
+}
+let q='',qCar='';
+function renderHist(){
+ const L=S.svcs.filter(s=>(!qCar||s.carId===qCar)&&(!q||JSON.stringify([s.tipo,s.desc,s.taller,s.items]).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+ $('main').innerHTML=`<div class="sec"><h2>Historial</h2><div class="btns"><button data-act="csv">Descargar Excel (CSV)</button><button class="pri" data-act="newSvc">Registrar mantenimiento</button></div></div>
+ <div class="btns" style="margin-bottom:12px"><input id="hq" class="search" type="search" placeholder="Buscar: aceite, frenos, taller…" value="${esc(q)}" aria-label="Buscar"><select id="hc" class="search" aria-label="Coche"><option value="">Todos los coches</option>${S.cars.map(c=>`<option value="${esc(c.id)}"${c.id===qCar?' selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+ <p class="mut">${L.length} registros · ${esc(eur(L.reduce((a,s)=>a+total(s),0)))}</p>
+ <div class="panel">${L.length?L.map(s=>svcHTML(s,true)).join(''):'<p class="mut">Nada que mostrar.</p>'}</div>`;
+ const hq=$('hq');hq.oninput=()=>{q=hq.value;const p=hq.selectionStart;renderHist();const n=$('hq');n.focus();n.setSelectionRange(p,p)};
+ $('hc').onchange=e=>{qCar=e.target.value;renderHist()};
+}
+function renderCons(){
+ const M={};
+ S.svcs.forEach(s=>(s.items||[]).forEach(i=>{const k=(i.n||'').trim().toLowerCase()+'|'+s.carId;if(!i.n)return;const r=M[k]||(M[k]={n:i.n,ref:i.ref,car:s.carId,q:0,gasto:0,last:''});r.q+=Number(i.q)||0;r.gasto+=(Number(i.q)||0)*(Number(i.p)||0);if((s.fecha||'')>=r.last){r.last=s.fecha;if(i.ref)r.ref=i.ref;r.p=i.p}}));
+ const R=Object.values(M).sort((a,b)=>(car(a.car)?.nombre||'').localeCompare(car(b.car)?.nombre||'')||b.last.localeCompare(a.last));
+ $('main').innerHTML=`<div class="sec"><h2>Consumibles por coche</h2></div><p class="mut">Qué recambio lleva cada coche, la referencia, el último precio y cuánto has gastado en él.</p>
+ ${R.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>Coche</th><th>Consumible</th><th>Referencia</th><th class="n">Último precio</th><th class="n">Cantidad total</th><th class="n">Gasto total</th><th>Última vez</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(car(r.car)?.nombre||'—')}</td><td>${esc(r.n)}</td><td>${esc(r.ref||'')}</td><td class="n">${esc(eur(r.p))}</td><td class="n">${esc(r.q)}</td><td class="n">${esc(eur(r.gasto))}</td><td>${esc(fd(r.last))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><p class="mut">Cuando registres mantenimientos con sus consumibles (aceite, filtros, pastillas, neumáticos…) aparecerán aquí.</p></div>'}`;
+}
+
+// ---------- car form ----------
+const CF=['nombre','matricula','marca','modelo','anio','combustible','km','itv','itvEst','segCia','segPoliza','segVence','segImporte','segTipo','segTel','notas'];
+let editCar=null;
+function openCar(c){
+ editCar=c?c.id:null;$('dCarT').textContent=c?'Editar '+c.nombre:'Nuevo coche';$('carDel').hidden=!c;
+ CF.forEach(f=>$('c_'+f).value=c?.[f]??(f==='combustible'?'Gasolina':''));
+ $('dCar').showModal();
+}
+$('fCar').addEventListener('submit',e=>{
+ e.preventDefault();
+ const o={id:editCar||uid()};CF.forEach(f=>{let v=$('c_'+f).value.trim();if(['anio','km','segImporte'].includes(f))v=num(v);o[f]=v});
+ const prev=editCar&&car(editCar);if(prev&&String(prev.km)!==String(o.km))o.kmFecha=todayStr();else o.kmFecha=prev?.kmFecha||todayStr();
+ $('dCar').close();put('cars',o);toast('Coche guardado');
+ if(!editCar)location.hash='coche-'+o.id;
+});
+$('carCancel').onclick=()=>$('dCar').close();
+$('carDel').onclick=()=>{
+ if($('carDel').dataset.sure!=='1'){$('carDel').dataset.sure='1';$('carDel').textContent='Pulsa otra vez para borrar coche e historial';return}
+ $('carDel').dataset.sure='';$('carDel').textContent='Eliminar coche';
+ const id=editCar;$('dCar').close();S.svcs.filter(s=>s.carId===id).forEach(s=>del('svcs',s.id));del('cars',id);location.hash='garaje';toast('Coche eliminado');
+};
+$('dCar').addEventListener('close',()=>{$('carDel').dataset.sure='';$('carDel').textContent='Eliminar coche'});
+
+// ---------- service form ----------
+$('s_tipo').innerHTML=TIPOS.map(t=>`<option>${esc(t)}</option>`).join('');
+let editSvc=null;
+function itemRow(i={}){
+ const d=document.createElement('div');d.className='item';
+ d.innerHTML=`<label>Consumible<input class="i_n" list="dl_items" placeholder="Aceite 5W30"></label><label>Referencia<input class="i_ref"></label><label>Cant.<input class="i_q" type="number" step="0.01" min="0" inputmode="decimal"></label><label>Precio €<input class="i_p" type="number" step="0.01" min="0" inputmode="decimal"></label><button type="button" class="ghost x" aria-label="Quitar línea">✕</button>`;
+ d.querySelector('.i_n').value=i.n||'';d.querySelector('.i_ref').value=i.ref||'';d.querySelector('.i_q').value=i.q??1;d.querySelector('.i_p').value=i.p??'';
+ d.querySelector('.x').onclick=()=>{d.remove();sumSvc()};
+ $('items').append(d);
+}
+function readItems(){return[...$('items').children].map(d=>({n:d.querySelector('.i_n').value.trim(),ref:d.querySelector('.i_ref').value.trim(),q:num(d.querySelector('.i_q').value)??1,p:num(d.querySelector('.i_p').value)??0})).filter(i=>i.n)}
+function sumSvc(){$('s_total').textContent='Total: '+eur(total({items:readItems(),mo:$('s_mo').value}))}
+$('fSvc').addEventListener('input',sumSvc);
+$('addItem').onclick=()=>{itemRow();sumSvc()};
+function openSvc(s,carId){
+ if(!S.cars.length){toast('Primero añade un coche');return}
+ editSvc=s?s.id:null;$('dSvcT').textContent=s?'Editar mantenimiento':'Nuevo mantenimiento';$('svcDel').hidden=!s;
+ $('s_car').innerHTML=S.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('');
+ const cid=s?.carId||carId||S.cars[0].id;$('s_car').value=cid;
+ $('s_tipo').value=s?.tipo||TIPOS[0];$('s_fecha').value=s?.fecha||todayStr();$('s_km').value=s?.km??(car(cid)?.km??'');
+ $('s_taller').value=s?.taller||'';$('s_mo').value=s?.mo??'';$('s_desc').value=s?.desc||'';
+ $('s_cadaKm').value=s?.cadaKm??'';$('s_cadaMeses').value=s?.cadaMeses??'';
+ $('items').innerHTML='';(s?.items||[]).forEach(itemRow);if(!s)itemRow();
+ // datalist of known consumables
+ let dl=$('dl_items');if(!dl){dl=document.createElement('datalist');dl.id='dl_items';document.body.append(dl)}
+ dl.innerHTML=[...new Set(S.svcs.flatMap(x=>(x.items||[]).map(i=>i.n)).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');
+ sumSvc();$('dSvc').showModal();
+}
+// suggest a default repeat for common types
+$('s_tipo').onchange=()=>{const t=$('s_tipo').value;const D={'Aceite y filtros':[15000,12],'Revisión general':[30000,24],'Distribución':[120000,72],'Líquidos':[60000,24],'Batería':['',48]}[t];if(D&&!$('s_cadaKm').value&&!$('s_cadaMeses').value){$('s_cadaKm').value=D[0];$('s_cadaMeses').value=D[1]}};
+$('fSvc').addEventListener('submit',e=>{
+ e.preventDefault();
+ const o={id:editSvc||uid(),carId:$('s_car').value,tipo:$('s_tipo').value,fecha:$('s_fecha').value,km:num($('s_km').value),taller:$('s_taller').value.trim(),mo:num($('s_mo').value)??0,desc:$('s_desc').value.trim(),items:readItems(),cadaKm:num($('s_cadaKm').value),cadaMeses:num($('s_cadaMeses').value)};
+ o.proxKm=o.cadaKm&&o.km!=null?o.km+o.cadaKm:null;o.proxFecha=o.cadaMeses&&o.fecha?addMonths(o.fecha,o.cadaMeses):null;
+ $('dSvc').close();put('svcs',o);
+ const c=car(o.carId);if(c&&o.km!=null&&(c.km==null||c.km===''||o.km>Number(c.km)))put('cars',{...c,km:o.km,kmFecha:o.fecha});
+ toast('Mantenimiento guardado');
+});
+$('svcCancel').onclick=()=>$('dSvc').close();
+$('svcDel').onclick=()=>{
+ if($('svcDel').dataset.sure!=='1'){$('svcDel').dataset.sure='1';$('svcDel').textContent='Pulsa otra vez para borrar';return}
+ $('dSvc').close();del('svcs',editSvc);toast('Registro eliminado');
+};
+$('dSvc').addEventListener('close',()=>{$('svcDel').dataset.sure='';$('svcDel').textContent='Eliminar'});
+
+// ---------- km ----------
+$('fKm').addEventListener('submit',e=>{e.preventDefault();const c=car(view().id);if(!c)return;$('dKm').close();put('cars',{...c,km:num($('k_km').value),kmFecha:todayStr()});toast('Kilómetros actualizados')});
+$('kmCancel').onclick=()=>$('dKm').close();
+
+// ---------- csv ----------
+async function copyCSV(){
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['Coche','Matrícula','Fecha','Km','Tipo','Taller','Descripción','Consumible','Referencia','Cantidad','Precio','Mano de obra','Total']];
+ S.svcs.slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(s=>{const c=car(s.carId)||{};const its=(s.items||[]).length?s.items:[{}];its.forEach((i,k)=>rows.push([c.nombre,c.matricula,s.fecha,s.km,s.tipo,s.taller,s.desc,i.n,i.ref,i.q,i.p,k?'':s.mo,k?'':total(s).toFixed(2)]))});
+ saveFile('migarage-historial-'+todayStr()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
+}
+
+// ---------- copia de seguridad ----------
+function saveFile(name,text,type){
+ const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+const backupJSON=()=>JSON.stringify({app:'MiGarage',version:1,fecha:new Date().toISOString(),cars:S.cars,svcs:S.svcs},null,1);
+function markBackup(){try{localStorage.setItem(LB,todayStr())}catch(e){}render()}
+async function shareBackup(){
+ const name='migarage-copia-'+todayStr()+'.json';
+ const f=new File([backupJSON()],name,{type:'application/json'});
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Copia MiGarage'});markBackup();return}catch(e){if(e.name==='AbortError')return}}
+ saveFile(name,backupJSON(),'application/json');markBackup();toast('Copia descargada');
+}
+function renderCopia(){
+ const lb=lastBackup();
+ $('main').innerHTML=`<div class="sec"><h2>Copia de seguridad</h2></div>
+ <div class="detail"><div class="panel"><h3>Tus datos</h3>
+  <p>Todo se guarda solo en este móvil: ${S.cars.length} coches y ${S.svcs.length} registros. Cuando hagas cambios, la app te pedirá guardar una copia. En el iPhone pulsa <b>Guardar en Archivos → iCloud Drive</b> y elige siempre la misma carpeta. Si cambias de iPhone, abre la app en el nuevo y recupera aquí la copia más reciente.</p>
+  <p class="mut">Última copia: <b>${lb?esc(fd(lb)):'nunca'}</b></p>
+  <div class="btns"><button class="pri" data-act="backup">Guardar copia (iCloud / Archivos)</button></div></div>
+ <div class="panel"><h3>Recuperar una copia</h3>
+  <p class="mut">Elige un archivo <b>migarage-copia-….json</b>.</p>
+  <label>Archivo de copia<input type="file" id="impFile" accept=".json,application/json"></label>
+  <label style="margin-top:10px">O pega aquí el texto de la copia<textarea id="impText" rows="3"></textarea></label>
+  <div class="btns" style="margin-top:12px"><button data-act="impMerge">Añadir a lo que hay</button><button class="danger" data-act="impReplace" id="impReplace">Reemplazar todo</button></div>
+  <p class="note">"Añadir" conserva tus datos y suma los de la copia. "Reemplazar" borra lo actual y deja solo lo de la copia.</p></div></div>`;
+}
+async function importBackup(replace){
+ const f=$('impFile').files[0],t=$('impText').value.trim();if(!f&&!t){toast('Elige el archivo o pega el texto');return}
+ let o;try{o=JSON.parse(f?await f.text():t)}catch(e){toast('El archivo no es una copia válida');return}
+ if(!Array.isArray(o.cars)||!Array.isArray(o.svcs)){toast('El archivo no es una copia de MiGarage');return}
+ if(replace){const b=$('impReplace');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Pulsa otra vez: se borrará lo actual';return}S.cars=o.cars;S.svcs=o.svcs}
+ else{const m=(A,B)=>{const ids=new Map(A.map(x=>[x.id,x]));B.forEach(x=>ids.set(x.id,x));return[...ids.values()]};S.cars=m(S.cars,o.cars);S.svcs=m(S.svcs,o.svcs)}
+ lsSave();render();toast('Copia recuperada: '+o.cars.length+' coches');
+}
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]'),cb=e.target.closest('[data-car]'),sb=e.target.closest('[data-svc]');
+ if(sb){openSvc(S.svcs.find(s=>s.id===sb.dataset.svc));return}
+ if(cb){location.hash='coche-'+cb.dataset.car;return}
+ if(!a)return;const V=view();
+ ({newCar:()=>openCar(null),editCar:()=>openCar(car(V.id)),newSvc:()=>openSvc(null,V.v==='car'?V.id:null),km:()=>{$('k_km').value=car(V.id)?.km??'';$('dKm').showModal()},csv:copyCSV,backup:shareBackup,impMerge:()=>importBackup(false),impReplace:()=>importBackup(true),nfc:async()=>{try{await navigator.clipboard.writeText(nfcUrl(car(V.id)));toast('Enlace copiado')}catch(e){toast('Mantén pulsado el enlace para copiarlo')}}})[a.dataset.act]?.();
+});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
