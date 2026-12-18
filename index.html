@@ -55,7 +55,11 @@ main{padding:28px 0 60px}
 .car{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:12px;cursor:pointer;text-align:start;font-weight:400;min-height:0}
 .car:hover{border-color:var(--g)}
 .car h3{font-size:22px}
-.plate{display:inline-block;font-weight:700;letter-spacing:.04em;border:2px solid var(--ink);border-radius:6px;padding:0 8px;font-size:14px}
+.plate{display:inline-flex;align-items:stretch;background:#fff;color:#111;border:2px solid #111;border-radius:5px;overflow:hidden;box-shadow:0 1px 3px #0004;vertical-align:middle;flex:none}
+.plate .eu{background:#039;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;padding:3px 3px 2px;font:700 10px/1 system-ui,sans-serif}
+.plate .num{padding:3px 10px 2px;font:700 22px/1.1 "DIN Alternate","DIN Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.08em;white-space:nowrap}
+.plate.big .num{font-size:32px;padding:4px 14px 3px}.plate.big .eu{font-size:13px;padding:4px}
+.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .mut{color:var(--mut);font-size:14px}
 .rows{display:grid;gap:6px}
 .st{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-top:1px solid var(--line);padding-top:6px}
@@ -102,6 +106,7 @@ dialog h2{font-size:24px}
 .nfc ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:var(--mut)}
 @media(max-width:600px){.sec .btns{width:100%}.sec .btns button{flex:1 1 40%}.sec h2{font-size:26px}header.top{padding:14px 0 18px}.figs{margin-top:14px}.figs b{font-size:26px}}
 @media(max-width:600px){.bar{gap:10px}.bar h1{font-size:30px}.tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#ffffff14;border-radius:999px;padding:4px}.tabs a{justify-content:center;padding:6px 2px;font-size:15px;min-height:40px}}
+@media(max-width:600px){header.top{padding:10px 0 12px}.bar h1{font-size:26px}.figs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}.figs div{padding:8px 0 0}.figs b{font-size:20px}.figs span{display:block;font-size:13px;line-height:1.25}.alerts{margin-top:12px;gap:6px}.alert{padding:7px 10px;gap:8px;border-radius:10px;font-size:14px}.alert small{font-size:13px}.alert .when{font-size:13px}.alert .dot{width:10px;height:10px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -280,6 +285,8 @@ function render(){
  renderGarage();
 }
 function chip(st,t){return`<span class="chip ${st}">${esc(t)}</span>`}
+const EU=n=>`<svg viewBox="0 0 20 20" width="${n}" height="${n}" aria-hidden="true">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<circle cx="${(10+7*Math.sin(a)).toFixed(2)}" cy="${(10-7*Math.cos(a)).toFixed(2)}" r="1.4" fill="#fc0"/>`}).join('')}</svg>`;
+function plate(m,big){return`<span class="plate${big?' big':''}" role="img" aria-label="Matrícula ${esc(m)}"><span class="eu">${EU(big?18:13)}<b>E</b></span><span class="num">${esc(String(m).trim().toUpperCase())}</span></span>`}
 function renderGarage(){
  const m=$('main');
  if(!S.cars.length){m.innerHTML=`<div class="empty"><h2>Tu garaje está vacío</h2><p class="mut">Empieza añadiendo tus coches con su matrícula, kilómetros, fecha de ITV y del seguro.</p><div class="btns" style="justify-content:center"><button class="pri" data-act="newCar">Añadir el primer coche</button><a href="#copia"><button>Recuperar una copia</button></a></div></div>`;return}
@@ -288,7 +295,7 @@ function renderGarage(){
   const last=S.svcs.filter(s=>s.carId===c.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''))[0];
   const worst=P.sort((a,b)=>({bad:0,warn:1,ok:2}[a.st]-{bad:0,warn:1,ok:2}[b.st]))[0];
   return`<button class="car" data-car="${esc(c.id)}"><div><h3>${esc(c.nombre)}</h3><div class="mut">${esc([c.marca,c.modelo,c.anio].filter(Boolean).join(' '))}</div></div>
-  <div>${c.matricula?`<span class="plate">${esc(c.matricula)}</span> `:''}<span class="mut">${esc(km(c.km))}</span></div>
+  <div class="pl-row">${c.matricula?plate(c.matricula):''}<span class="mut">${esc(km(c.km))}</span></div>
   <div class="rows">
    <div class="st"><span>ITV</span>${chip(c.itv?status(di,null):'none',c.itv?dueTxt(di):'Sin fecha')}</div>
    <div class="st"><span>Seguro</span>${chip(c.segVence?status(dsg,null):'none',c.segVence?dueTxt(dsg):'Sin fecha')}</div>
@@ -307,7 +314,7 @@ function renderCar(c){
  const L=S.svcs.filter(s=>s.carId===c.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
  const byY={};L.forEach(s=>{const y=(s.fecha||'').slice(0,4)||'—';byY[y]=(byY[y]||0)+total(s)});
  const ys=Object.keys(byY).sort().reverse().slice(0,6);const mx=Math.max(1,...ys.map(y=>byY[y]));
- $('main').innerHTML=`<div class="sec"><div><a href="#garaje" class="mut">← Garaje</a><h2>${esc(c.nombre)}</h2><div class="mut">${esc([c.marca,c.modelo,c.anio,c.combustible].filter(Boolean).join(' · '))}</div></div>
+ $('main').innerHTML=`<div class="sec"><div><a href="#garaje" class="mut">← Garaje</a><h2>${esc(c.nombre)}</h2>${c.matricula?'<div style="margin:8px 0 4px">'+plate(c.matricula,1)+'</div>':''}<div class="mut">${esc([c.marca,c.modelo,c.anio,c.combustible].filter(Boolean).join(' · '))}</div></div>
  <div class="btns"><button data-act="km">Actualizar km</button><button data-act="editCar">Editar ficha</button><button class="pri" data-act="newSvc">Nuevo mantenimiento</button></div></div>
  <div class="detail"><div style="display:grid;gap:16px;align-content:start">
   <div class="panel"><h3>Ficha</h3><dl class="kv">
