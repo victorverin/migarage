@@ -101,6 +101,7 @@ dialog h2{font-size:24px}
 .nfc code{display:block;background:var(--soft);padding:8px 10px;border-radius:8px;font-size:14px;margin:6px 0 10px}
 .nfc ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:var(--mut)}
 @media(max-width:600px){.sec .btns{width:100%}.sec .btns button{flex:1 1 40%}.sec h2{font-size:26px}header.top{padding:14px 0 18px}.figs{margin-top:14px}.figs b{font-size:26px}}
+@media(max-width:600px){.bar{gap:10px}.bar h1{font-size:30px}.tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#ffffff14;border-radius:999px;padding:4px}.tabs a{justify-content:center;padding:6px 2px;font-size:15px;min-height:40px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
